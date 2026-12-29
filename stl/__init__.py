@@ -5,6 +5,6 @@ from .deque import Deque
 from .string import String
 from .vector import Vector
 
-__version__ = "1.0"
+__version__ = "1.0.0"
 
-__all__ = ["Vector", "Stack", "Queue", "Deque", "String"]
+__all__ = ["Deque", "Queue", "Stack", "String", "Vector"]

@@ -6,7 +6,7 @@ from copy import deepcopy
 class Vector:
     """向量类（连续存储，头部插入/删除为O(n)）"""
 
-    __hash__ = None
+    __hash__ = None  # type: ignore[assignment]
 
     def __init__(self, length=0, default_value=0):
         """初始化向量：传入非负整数时按长度填充并深拷贝default_value；传入可迭代对象时用其元素初始化"""

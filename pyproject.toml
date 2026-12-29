@@ -1,13 +1,56 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "pystl"
-version = "1.0"
+dynamic = ["version"]
 description = "仿C++ STL的模板库，兼顾C++和Python的语法风格"
+readme = "README.md"
 requires-python = ">=3.8"
+license = "MIT"
+authors = [{ name = "pystl contributors" }]
+keywords = ["stl", "container", "algorithm", "cpp"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3 :: Only",
+    "Operating System :: OS Independent",
+]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/create1024/PySTL"
+Repository = "https://github.com/create1024/PySTL"
+Issues = "https://github.com/create1024/PySTL/issues"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7",
+    "ruff",
+    "mypy",
+    "build",
+]
 
 [tool.setuptools.packages.find]
 include = ["stl*"]
+
+[tool.setuptools.dynamic]
+version = { attr = "stl.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py38"
+line-length = 100
+
+[tool.mypy]
+packages = ["stl"]

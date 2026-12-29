@@ -6,7 +6,7 @@ from copy import copy, deepcopy
 class _ContainerBase:
     """栈、队列、双端队列等容器的公共基类"""
 
-    __hash__ = None
+    __hash__ = None  # type: ignore[assignment]
 
     def __copy__(self):
         """浅拷贝容器（复制底层容器，元素本身不复制）"""

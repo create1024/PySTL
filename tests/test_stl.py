@@ -262,11 +262,11 @@ class AlgorithmTests(unittest.TestCase):
 
 class ExportTests(unittest.TestCase):
     def test_public_api(self):
-        self.assertEqual(stl.__version__, "1.0")
-        namespace = {}
-        exec("from stl import *", namespace)
-        exported = {name for name in namespace if not name.startswith("__")}
-        self.assertEqual(exported, {"Vector", "Stack", "Queue", "Deque", "String"})
+        self.assertEqual(stl.__version__, "1.0.0")
+        expected = {"Vector", "Stack", "Queue", "Deque", "String"}
+        self.assertEqual(set(stl.__all__), expected)
+        for name in expected:
+            self.assertTrue(hasattr(stl, name))
 
 
 class ProtocolTests(unittest.TestCase):
@@ -287,7 +287,7 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(s.top(), 3)
         self.assertEqual(list(s), [1, 2, 3])
         self.assertEqual(list(Stack()), [])
-        q = Queue((i for i in (7, 8)))
+        q = Queue(i for i in (7, 8))
         self.assertEqual(q.front(), 7)
         self.assertEqual(q.back(), 8)
         self.assertEqual(list(Queue()), [])
