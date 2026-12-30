@@ -4,7 +4,7 @@ import unittest
 from copy import copy, deepcopy
 
 import stl
-from stl import Deque, Queue, Stack, String, Vector, algorithm
+from stl import Deque, PriorityQueue, Queue, Set, Stack, String, Vector, algorithm
 
 
 class VectorTests(unittest.TestCase):
@@ -262,8 +262,8 @@ class AlgorithmTests(unittest.TestCase):
 
 class ExportTests(unittest.TestCase):
     def test_public_api(self):
-        self.assertEqual(stl.__version__, "1.0.0")
-        expected = {"Vector", "Stack", "Queue", "Deque", "String"}
+        self.assertEqual(stl.__version__, "1.1")
+        expected = {"Vector", "Stack", "Queue", "PriorityQueue", "Deque", "String", "Set"}
         self.assertEqual(set(stl.__all__), expected)
         for name in expected:
             self.assertTrue(hasattr(stl, name))
@@ -399,6 +399,227 @@ class ProtocolTests(unittest.TestCase):
             st.resize(3, "xy")
         with self.assertRaises(ValueError):
             st.resize(-1)
+
+
+class PriorityQueueTests(unittest.TestCase):
+    def test_default_max_heap(self):
+        pq = PriorityQueue()
+        self.assertTrue(pq.empty())
+        for x in (3, 1, 4, 1, 5):
+            pq.push(x)
+        self.assertFalse(pq.empty())
+        self.assertEqual(len(pq), 5)
+        self.assertEqual(pq.size(), 5)
+        self.assertEqual(pq.top(), 5)
+        self.assertEqual(len(pq), 5)
+
+        popped = []
+        while not pq.empty():
+            popped.append(pq.pop())
+        self.assertEqual(popped, [5, 4, 3, 1, 1])
+        with self.assertRaises(IndexError):
+            pq.pop()
+        with self.assertRaises(IndexError):
+            pq.top()
+
+    def test_iterable_and_priority_order_protocols(self):
+        pq = PriorityQueue(x for x in (2, 9, 5, 7))
+        self.assertEqual(pq.top(), 9)
+        self.assertEqual(list(pq), [9, 7, 5, 2])
+        self.assertEqual(list(reversed(pq)), [2, 5, 7, 9])
+        self.assertEqual(list(pq), [9, 7, 5, 2])
+        self.assertEqual(len(pq), 4)
+        self.assertIn(5, pq)
+        self.assertNotIn(8, pq)
+        self.assertIn("9", repr(pq))
+
+        copied = PriorityQueue(pq)
+        self.assertEqual(copied, pq)
+        self.assertEqual(PriorityQueue([3, 1, 2]), PriorityQueue([2, 3, 1]))
+        self.assertNotEqual(PriorityQueue([1, 2], reverse=True), PriorityQueue([1, 2]))
+        self.assertNotEqual(pq, [9, 7, 5, 2])
+
+        pq.clear()
+        self.assertTrue(pq.empty())
+        self.assertEqual(pq.size(), 0)
+        pq.push(42)
+        self.assertEqual(pq.top(), 42)
+
+    def test_min_heap_and_key(self):
+        pq_min = PriorityQueue([3, 1, 2], reverse=True)
+        self.assertEqual(pq_min.top(), 1)
+        self.assertEqual([pq_min.pop() for _ in range(3)], [1, 2, 3])
+
+        tasks = [("low", 10), ("high", 50), ("mid", 30)]
+        pq_key = PriorityQueue(tasks, key=lambda t: t[1])
+        self.assertEqual(pq_key.top(), ("high", 50))
+        self.assertEqual([pq_key.pop() for _ in range(3)], [("high", 50), ("mid", 30), ("low", 10)])
+
+        pq_key_min = PriorityQueue(tasks, key=lambda t: t[1], reverse=True)
+        self.assertEqual(pq_key_min.pop(), ("low", 10))
+        self.assertEqual(pq_key_min.pop(), ("mid", 30))
+
+    def test_stable_ties_and_uncomparable_values(self):
+        a = {"tag": "a", "prio": 2}
+        b = {"tag": "b", "prio": 2}
+        c = {"tag": "c", "prio": 5}
+        d = {"tag": "d", "prio": 2}
+        pq = PriorityQueue([a, b, c], key=lambda item: item["prio"])
+        pq.push(d)
+        self.assertEqual([item["tag"] for item in pq], ["c", "a", "b", "d"])
+        self.assertEqual([pq.pop()["tag"] for _ in range(4)], ["c", "a", "b", "d"])
+
+        pq_rev = PriorityQueue([a, b, c], key=lambda item: item["prio"], reverse=True)
+        self.assertEqual([pq_rev.pop()["tag"] for _ in range(3)], ["a", "b", "c"])
+
+    def test_copy_deepcopy_and_swap(self):
+        original = PriorityQueue([[1], [3], [2]], key=lambda x: x[0])
+        copied = copy(original)
+        copied.push([10])
+        self.assertEqual(copied.top(), [10])
+        self.assertEqual(original.top(), [3])
+        copied.top().append(99)
+        self.assertEqual(copied.top(), [10, 99])
+
+        deep = deepcopy(original)
+        deep.push([7])
+        self.assertEqual(deep.pop(), [7])
+        self.assertEqual(deep.pop(), [3])
+        deep.top().append(88)
+        self.assertEqual(original.top(), [3])
+
+        a = PriorityQueue([1, 5, 3])
+        b = PriorityQueue([1, 5, 3], reverse=True)
+        a.swap(b)
+        self.assertEqual(list(a), [1, 3, 5])
+        self.assertEqual(list(b), [5, 3, 1])
+        a.push(0)
+        self.assertEqual(a.top(), 0)
+        b.push(10)
+        self.assertEqual(b.top(), 10)
+        with self.assertRaises(TypeError):
+            a.swap(Stack())
+
+
+class SetTests(unittest.TestCase):
+    def test_init_and_insert_dedup(self):
+        s = Set([3, 1, 3, 2, 2])
+        self.assertEqual(len(s), 3)
+        self.assertEqual(s.size(), 3)
+        self.assertFalse(s.empty())
+        self.assertEqual(s, {1, 2, 3})
+        self.assertEqual(Set(), Set())
+        self.assertTrue(Set().empty())
+        self.assertEqual(Set(x * 2 for x in range(3)), {0, 2, 4})
+        self.assertEqual(Set(i for i in (5, 5, 6)), {5, 6})
+
+        self.assertTrue(s.insert(4))
+        self.assertFalse(s.insert(4))
+        self.assertEqual(s.count(4), 1)
+        self.assertEqual(s.count(99), 0)
+        self.assertEqual(algorithm.count(s, 4), 1)
+
+        tuple_set = Set()
+        self.assertTrue(tuple_set.insert((1, 2)))
+        self.assertIn((1, 2), tuple_set)
+        tuple_set.extend([(1, 2), (3, 4)])
+        self.assertEqual(tuple_set, {(1, 2), (3, 4)})
+
+        s.extend([3, 4, 5, 5])
+        self.assertEqual(s, {1, 2, 3, 4, 5})
+
+    def test_erase_remove_pop_and_contains(self):
+        s = Set([1, 2, 3])
+        self.assertIn(2, s)
+        self.assertNotIn(9, s)
+        self.assertTrue(s.erase(2))
+        self.assertFalse(s.erase(2))
+        self.assertEqual(s, {1, 3})
+
+        s.remove(1)
+        self.assertEqual(s, {3})
+        with self.assertRaises(KeyError):
+            s.remove(1)
+
+        self.assertEqual(s.pop(), 3)
+        self.assertTrue(s.empty())
+        with self.assertRaises(KeyError):
+            s.pop()
+
+        s.extend([1, 2, 3])
+        s.clear()
+        self.assertTrue(s.empty())
+        self.assertEqual(len(s), 0)
+
+    def test_equality_hash_repr(self):
+        self.assertEqual(Set([1, 2]), Set([2, 1]))
+        self.assertEqual(Set([1, 2]), frozenset([2, 1]))
+        self.assertNotEqual(Set([1, 2]), Set([1, 3]))
+        self.assertNotEqual(Set([1, 2]), [1, 2])
+        with self.assertRaises(TypeError):
+            hash(Set([1, 2]))
+        self.assertTrue(repr(Set([1])).startswith("<Set {1"))
+
+    def test_set_algebra_and_operators(self):
+        a = Set([1, 2, 3])
+        b = Set([3, 4])
+        self.assertEqual(a.union(b), {1, 2, 3, 4})
+        self.assertIsInstance(a.union(b), Set)
+        self.assertEqual(a.union([4, 5]), {1, 2, 3, 4, 5})
+        self.assertEqual(a.intersection([2, 3, 9]), {2, 3})
+        self.assertEqual(a.difference([2]), {1, 3})
+        self.assertEqual(a.symmetric_difference([3, 4]), {1, 2, 4})
+        self.assertEqual(a, {1, 2, 3})
+
+        self.assertIsInstance(a | b, Set)
+        self.assertEqual(a | b, {1, 2, 3, 4})
+        self.assertEqual(a | {4}, {1, 2, 3, 4})
+        self.assertEqual(a & b, {3})
+        self.assertEqual(a - b, {1, 2})
+        self.assertEqual(a ^ b, {1, 2, 4})
+        with self.assertRaises(TypeError):
+            _ = a | [4]
+        with self.assertRaises(TypeError):
+            _ = a & [3]
+
+        small = Set([1, 2])
+        self.assertTrue(small.issubset([1, 2, 3]))
+        self.assertTrue(a.issuperset([1, 2]))
+        self.assertTrue(Set([9]).isdisjoint(a))
+        self.assertTrue(small <= a)
+        self.assertTrue(small < a)
+        self.assertTrue(small <= Set([1, 2]))
+        self.assertFalse(small < Set([1, 2]))
+        self.assertTrue(a >= small)
+        self.assertTrue(a > small)
+        self.assertTrue(small <= {1, 2, 3})
+
+    def test_copy_deepcopy_and_swap(self):
+        class Box:
+            def __init__(self):
+                self.items = []
+
+        box = Box()
+        s = Set([box])
+        sc = copy(s)
+        self.assertEqual(s, sc)
+        self.assertIs(next(iter(sc)), box)
+        sc.clear()
+        self.assertEqual(len(s), 1)
+
+        dc = deepcopy(s)
+        copied_box = next(iter(dc))
+        self.assertIsNot(copied_box, box)
+        copied_box.items.append(7)
+        self.assertEqual(box.items, [])
+
+        a = Set([1, 2])
+        b = Set([9])
+        a.swap(b)
+        self.assertEqual(a, {9})
+        self.assertEqual(b, {1, 2})
+        with self.assertRaises(TypeError):
+            a.swap({1})
 
 
 if __name__ == "__main__":
