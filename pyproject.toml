@@ -9,7 +9,7 @@ description = "仿C++ STL的模板库，兼顾C++和Python的语法风格"
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "MIT" }
-authors = [{ name = "pystl contributors" }]
+authors = [{ name = "Python-Standard-Template-Library contributors" }]
 keywords = ["stl", "container", "algorithm", "cpp"]
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -27,9 +27,9 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/create1024/PySTL"
-Repository = "https://github.com/create1024/PySTL"
-Issues = "https://github.com/create1024/PySTL/issues"
+Homepage = "https://github.com/create1024/Python-Standard-Template-Library"
+Repository = "https://github.com/create1024/Python-Standard-Template-Library"
+Issues = "https://github.com/create1024/Python-Standard-Template-Library/issues"
 
 [project.optional-dependencies]
 dev = [
